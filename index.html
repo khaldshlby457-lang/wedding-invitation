@@ -41,7 +41,6 @@ body{
   line-height:1.8;
 }
 body.locked{overflow:hidden;height:100vh}
-/* velvet backdrop layers (fixed, works on iOS) */
 .velvet-bg,.velvet-noise{position:fixed;inset:0;pointer-events:none;z-index:0}
 .velvet-bg{
   background:
@@ -569,7 +568,7 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
         <span class="and reveal" style="--d:.3s">و</span>
         <span class="fam gold-text reveal" style="--d:.4s">عائلة هاني</span>
       </div>
-      <p class="poem reveal" style="--d:.5s" >يتشرفون بدعوتكم لحضور حفل زفاف أبنائهم، وجمع الله بينهما في خير.</p>
+      <p class="poem reveal" style="--d:.5s">يتشرفون بدعوتكم لحضور حفل زفاف أبنائهم، وجمع الله بينهما في خير.</p>
     </div>
   </section>
 
@@ -727,10 +726,9 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
 
   /* ========= CONFIG ========= */
   var CONFIG = {
-    // Optional: couple's WhatsApp number in international format, digits only (e.g. 201001234567).
-    // Guests' RSVP messages are sent directly to this number.
+    scriptUrl: 'https://script.google.com/macros/s/AKfycbyswU4ZMeYtfrEX3hXpQQInzeIXTeu3Aquw043eYLs2MWq9bKh2y_lq2l8Twy6h2N8R/exec',
     whatsappNumber: '201097608806',
-    eventStart: new Date('2026-12-15T19:00:00+02:00'),   // Cairo time
+    eventStart: new Date('2026-12-15T19:00:00+02:00'),
     eventEnd:   new Date('2026-12-16T00:00:00+02:00'),
     title: 'حفل زفاف خالد شلبي و سندس هاني',
     venue: 'قاعة شهرزاد',
@@ -750,7 +748,7 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
     clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
   }
 
-  /* ========= WAX SEAL SHAPE (organic, smooth blob) ========= */
+  /* ========= WAX SEAL SHAPE ========= */
   (function buildSeal(){
     var cx = 100, cy = 100, r = 88, n = 22, pts = [];
     for (var i = 0; i < n; i++){
@@ -800,7 +798,7 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
   var envelope = $('envelope'), seal = $('seal'), opened = false;
   function openInvite(){
     if (opened) return; opened = true;
-    playMusic();                      // inside the tap gesture, so mobile browsers allow it
+    playMusic();
     if (navigator.vibrate) { try { navigator.vibrate(18); } catch(e){} }
     window.scrollTo(0, 0);
     envelope.classList.add('opening');
@@ -844,7 +842,6 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
   function icsDate(d){ return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
   function icsEscape(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
   function foldLine(line){
-    // RFC 5545: fold lines longer than 75 octets without splitting UTF-8 characters
     var enc = new TextEncoder(), out = [], cur = '', curBytes = 0, limit = 75;
     Array.from(line).forEach(function(ch){
       var b = enc.encode(ch).length;
@@ -916,6 +913,7 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
   var audioCtx = null, analyser = null, rafId = null;
   var recBlob = null, recUrl = null, recDuration = 0, recMime = '';
   var musicWasPlaying = false;
+  var pendingSubmitData = null;
 
   function pickMime(){
     if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
@@ -1021,6 +1019,10 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
     if (musicWasPlaying && musicWanted) bgm.play().catch(function(){});
     if (!chunks.length || recDuration < 0.8){
       showVoiceMsg('التسجيل قصير جداً، حاول مرة أخرى.');
+      if (pendingSubmitData){
+        var d = pendingSubmitData; pendingSubmitData = null;
+        finalizeAndSend(d, null);
+      }
       return;
     }
     recBlob = new Blob(chunks, { type: recMime });
@@ -1031,6 +1033,11 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
     voice.classList.add('has-rec');
     pTime.textContent = fmtTime(recDuration);
     trackFill.style.width = '0%';
+
+    if (pendingSubmitData){
+      var d2 = pendingSubmitData; pendingSubmitData = null;
+      finalizeAndSend(d2, recBlob);
+    }
   }
 
   function discardRecording(){
@@ -1050,7 +1057,6 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
   $('reRecBtn').addEventListener('click', function(){ discardRecording(); startRecording(); });
   $('delRecBtn').addEventListener('click', discardRecording);
 
-  // preview player
   var musicPausedForPreview = false;
   playBtn.addEventListener('click', function(){
     if (recAudio.paused){
@@ -1075,17 +1081,27 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
   });
   track.addEventListener('click', function(e){
     var rect = track.getBoundingClientRect();
-    var ratio = (rect.right - e.clientX) / rect.width;  // RTL: progress grows from the right
+    var ratio = (rect.right - e.clientX) / rect.width;
     var dur = isFinite(recAudio.duration) && recAudio.duration > 0 ? recAudio.duration : recDuration;
     try { recAudio.currentTime = Math.max(0, Math.min(dur, ratio * dur)); } catch(err){}
   });
 
-  /* ========= RSVP ========= */
+  /* ========= GOOGLE SHEETS & RSVP ========= */
   var form = $('rsvpForm'), confirmBox = $('confirm');
   var STORE_KEY = 'ks-wedding-rsvp';
   var lastSubmission = null;
 
   function getAttend(){ var c = form.querySelector('input[name="attend"]:checked'); return c ? c.value : ''; }
+
+  function sendToGoogleSheet(payload){
+    if (!CONFIG.scriptUrl) return;
+    fetch(CONFIG.scriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(function(){});
+  }
 
   function waMessage(d){
     var lines = [
@@ -1128,21 +1144,44 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
     setTimeout(function(){ confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   }
 
-var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyswU4ZMeYtfrEX3hXpQQInzeIXTeu3Aquw043eYLs2MWq9bKh2y_lq2l8Twy6h2N8R/exec';
+  function finalizeAndSend(baseData, blob){
+    lastSubmission = {
+      name: baseData.name,
+      attend: baseData.attend,
+      wish: baseData.wish,
+      hasVoice: !!blob,
+      at: new Date().toISOString()
+    };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(lastSubmission)); } catch(err){}
 
-  function sendToGoogleSheet(payload) {
-    if (!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0) return;
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    }).catch(function(){});
+    if (blob){
+      var reader = new FileReader();
+      reader.onloadend = function(){
+        var base64Data = reader.result.split(',')[1];
+        sendToGoogleSheet({
+          name: baseData.name,
+          attend: baseData.attend,
+          wish: baseData.wish,
+          hasVoice: true,
+          voiceBase64: base64Data,
+          voiceMime: recMime
+        });
+      };
+      reader.readAsDataURL(blob);
+    } else {
+      sendToGoogleSheet({
+        name: baseData.name,
+        attend: baseData.attend,
+        wish: baseData.wish,
+        hasVoice: false
+      });
+    }
+
+    showConfirmation(lastSubmission);
   }
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
-    if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
     var name = $('gName').value.trim().replace(/\s+/g, ' ');
     var attend = getAttend();
     var wish = $('gWish').value.trim();
@@ -1155,30 +1194,15 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyswU4ZMeYtfrEX3hXpQQI
       return;
     }
 
-    lastSubmission = { name: name, attend: attend, wish: wish, hasVoice: !!recBlob, at: new Date().toISOString() };
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(lastSubmission)); } catch(err){}
-
-    // إرسال البيانات (والفويس إن وجد) إلى Google Sheets و Google Drive تلقائياً
-    if (recBlob) {
-      var reader = new FileReader();
-      reader.onloadend = function() {
-        var base64Data = reader.result.split(',')[1];
-        sendToGoogleSheet({
-          name: name,
-          attend: attend,
-          wish: wish,
-          hasVoice: true,
-          voiceBase64: base64Data,
-          voiceMime: recMime
-        });
-      };
-      reader.readAsDataURL(recBlob);
+    var formData = { name: name, attend: attend, wish: wish };
+    if (mediaRecorder && mediaRecorder.state === 'recording'){
+      pendingSubmitData = formData;
+      stopRecording();
     } else {
-      sendToGoogleSheet({ name: name, attend: attend, wish: wish, hasVoice: false });
+      finalizeAndSend(formData, recBlob);
     }
-
-    showConfirmation(lastSubmission);
   });
+
   $('gName').addEventListener('input', function(){ if (this.value.trim()) $('fName').classList.remove('invalid'); });
   Array.prototype.forEach.call(form.querySelectorAll('input[name="attend"]'), function(r){
     r.addEventListener('change', function(){ $('fAttend').classList.remove('invalid'); });
@@ -1207,7 +1231,6 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyswU4ZMeYtfrEX3hXpQQI
     }
   });
 
-  // restore previous RSVP (text only) so returning guests see their answer
   try {
     var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
     if (saved && saved.name){
