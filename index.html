@@ -1128,6 +1128,18 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
     setTimeout(function(){ confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   }
 
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyswU4ZMeYtfrEX3hXpQQInzeIXTeu3Aquw043eYLs2MWq9bKh2y_lq2l8Twy6h2N8R/exec';
+
+  function sendToGoogleSheet(payload) {
+    if (!SCRIPT_URL || SCRIPT_URL.indexOf('http') !== 0) return;
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(function(){});
+  }
+
   form.addEventListener('submit', function(e){
     e.preventDefault();
     if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
@@ -1142,11 +1154,31 @@ footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px
       if (firstBad) firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+
     lastSubmission = { name: name, attend: attend, wish: wish, hasVoice: !!recBlob, at: new Date().toISOString() };
     try { localStorage.setItem(STORE_KEY, JSON.stringify(lastSubmission)); } catch(err){}
+
+    // إرسال البيانات (والفويس إن وجد) إلى Google Sheets و Google Drive تلقائياً
+    if (recBlob) {
+      var reader = new FileReader();
+      reader.onloadend = function() {
+        var base64Data = reader.result.split(',')[1];
+        sendToGoogleSheet({
+          name: name,
+          attend: attend,
+          wish: wish,
+          hasVoice: true,
+          voiceBase64: base64Data,
+          voiceMime: recMime
+        });
+      };
+      reader.readAsDataURL(recBlob);
+    } else {
+      sendToGoogleSheet({ name: name, attend: attend, wish: wish, hasVoice: false });
+    }
+
     showConfirmation(lastSubmission);
   });
-
   $('gName').addEventListener('input', function(){ if (this.value.trim()) $('fName').classList.remove('invalid'); });
   Array.prototype.forEach.call(form.querySelectorAll('input[name="attend"]'), function(r){
     r.addEventListener('change', function(){ $('fAttend').classList.remove('invalid'); });
