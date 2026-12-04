@@ -1,796 +1,1217 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دعوة زفاف | خالد شلبي & سندس هاني</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg-velvet: #24040c;
-      --velvet-deep: #170207;
-      --velvet-glow: #520c1e;
-      --gold: #d6b254;
-      --gold-soft: #f2dfa4;
-      --gold-border: rgba(214, 178, 84, 0.35);
-      --text-main: #fdf8f0;
-      --text-dim: #decab6;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Tajawal', sans-serif;
-      background-color: var(--bg-velvet);
-      color: var(--text-main);
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(ellipse at top, #4d0a1b 0%, transparent 60%),
-        radial-gradient(ellipse at bottom, #3b0714 0%, #140206 80%);
-    }
-
-    /* نسيج المخمل الناعم في الخلفية */
-    .velvet-texture {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        repeating-linear-gradient(
-          45deg,
-          rgba(255, 255, 255, 0.012) 0px,
-          rgba(255, 255, 255, 0.012) 2px,
-          transparent 2px,
-          transparent 6px
-        );
-    }
-
-    /* ==================== زرار الموسيقى العائم ==================== */
-    .music-toggle {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 1000;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: rgba(36, 4, 12, 0.85);
-      border: 1px solid var(--gold);
-      color: var(--gold-soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
-      transition: transform 0.25s ease;
-    }
-
-    .music-toggle:hover {
-      transform: scale(1.08);
-    }
-
-    .music-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 16px;
-    }
-
-    .music-bars span {
-      width: 3px;
-      background: var(--gold-soft);
-      border-radius: 2px;
-      animation: soundWave 0.9s infinite ease-in-out;
-    }
-
-    .music-bars span:nth-child(1) { height: 8px; animation-delay: 0s; }
-    .music-bars span:nth-child(2) { height: 16px; animation-delay: 0.2s; }
-    .music-bars span:nth-child(3) { height: 10px; animation-delay: 0.4s; }
-    .music-bars span:nth-child(4) { height: 14px; animation-delay: 0.1s; }
-
-    .music-toggle.paused .music-bars span {
-      animation: none;
-      height: 4px !important;
-      opacity: 0.5;
-    }
-
-    @keyframes soundWave {
-      0%, 100% { height: 5px; }
-      50% { height: 16px; }
-    }
-
-    /* ==================== شاشة الظرف والختم (مطابقة للأصل) ==================== */
-    #seal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at center, #4a0a1b 0%, #160207 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 1s ease, visibility 1s ease;
-      cursor: pointer;
-    }
-
-    #seal-overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    /* خطوط الظرف الهندسية */
-    .envelope-lines {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.28;
-    }
-
-    .envelope-lines::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom right, transparent 49.6%, var(--gold) 50%, transparent 50.4%),
-                  linear-gradient(to bottom left, transparent 49.6%, var(--gold) 50%, transparent 50.4%);
-    }
-
-    .wax-seal-btn {
-      position: relative;
-      z-index: 2;
-      width: 112px;
-      height: 112px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #f7e199 0%, #c89b32 58%, #7a5810 100%);
-      border: 4px double #fff5cf;
-      box-shadow:
-        0 15px 40px rgba(0, 0, 0, 0.75),
-        inset 0 3px 8px rgba(255, 255, 255, 0.55),
-        inset 0 -5px 12px rgba(61, 41, 3, 0.8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: sealGlow 2.4s infinite ease-in-out;
-      transition: transform 0.4s ease;
-    }
-
-    .wax-seal-btn:hover {
-      transform: scale(1.07);
-    }
-
-    .wax-seal-btn span {
-      font-family: 'Aref Ruqaa', serif;
-      font-size: 2.1rem;
-      font-weight: 700;
-      color: #29050e;
-    }
-
-    .seal-caption {
-      position: relative;
-      z-index: 2;
-      margin-top: 26px;
-      font-family: 'Amiri', serif;
-      font-size: 1.35rem;
-      color: var(--gold-soft);
-      letter-spacing: 0.5px;
-    }
-
-    @keyframes sealGlow {
-      0%, 100% { box-shadow: 0 15px 40px rgba(0,0,0,0.75), 0 0 0 0 rgba(214, 178, 84, 0.45); }
-      50% { box-shadow: 0 15px 40px rgba(0,0,0,0.75), 0 0 0 20px rgba(214, 178, 84, 0); }
-    }
-
-    /* ==================== الأقسام المتصلة (Full-Bleed Sections) ==================== */
-    section {
-      position: relative;
-      z-index: 1;
-      max-width: 650px;
-      margin: 0 auto;
-      padding: 64px 24px;
-      text-align: center;
-    }
-
-    /* القسم الأول بطول الشاشة كاملة */
-    .hero-section {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 56px 24px 36px;
-    }
-
-    .top-couple-header {
-      margin-top: 18px;
-    }
-
-    .groom-name, .bride-name {
-      font-family: 'Aref Ruqaa', serif;
-      font-size: clamp(2.8rem, 9vw, 4.2rem);
-      line-height: 1.25;
-      background: linear-gradient(180deg, #fff5d1 0%, #d6b254 85%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.45));
-    }
-
-    .and-waw {
-      font-family: 'Amiri', serif;
-      font-size: 2.2rem;
-      color: var(--gold);
-      margin: 4px 0;
-      display: block;
-    }
-
-    .quran-block {
-      max-width: 520px;
-      margin: 28px auto;
-      padding: 22px 16px;
-      border-top: 1px solid var(--gold-border);
-      border-bottom: 1px solid var(--gold-border);
-    }
-
-    .bismillah {
-      font-family: 'Amiri', serif;
-      font-size: 1.4rem;
-      color: var(--gold-soft);
-      margin-bottom: 10px;
-    }
-
-    .ayah {
-      font-family: 'Amiri', serif;
-      font-size: 1.2rem;
-      line-height: 2;
-      color: var(--text-main);
-    }
-
-    .surah {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      color: var(--gold);
-    }
-
-    .scroll-down {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      color: var(--gold-soft);
-      font-size: 0.9rem;
-      opacity: 0.85;
-      animation: floatDown 2s infinite;
-    }
-
-    @keyframes floatDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(7px); }
-    }
-
-    /* فاصل زخرفي بين الأقسام */
-    .section-divider {
-      width: 140px;
-      height: 1px;
-      margin: 0 auto;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      position: relative;
-    }
-
-    .section-divider::after {
-      content: "◆";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      color: var(--gold);
-      background: var(--bg-velvet);
-      padding: 0 10px;
-      font-size: 0.75rem;
-    }
-
-    /* عناوين الأقسام */
-    .eyebrow {
-      font-size: 0.95rem;
-      color: var(--gold);
-      margin-bottom: 6px;
-    }
-
-    h2 {
-      font-family: 'Amiri', serif;
-      font-size: 2.2rem;
-      color: var(--gold-soft);
-      font-weight: 700;
-      margin-bottom: 24px;
-    }
-
-    /* العداد التنازلي */
-    .date-line {
-      font-family: 'Amiri', serif;
-      font-size: 1.35rem;
-      color: var(--text-main);
-      margin-bottom: 22px;
-    }
-
-    .countdown-row {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin-bottom: 30px;
-    }
-
-    .cd-item {
-      min-width: 72px;
-      padding: 14px 10px;
-      border-bottom: 2px solid var(--gold);
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 12px 12px 0 0;
-    }
-
-    .cd-item strong {
-      display: block;
-      font-family: 'Amiri', serif;
-      font-size: 2rem;
-      color: var(--gold-soft);
-      line-height: 1.1;
-    }
-
-    .cd-item span {
-      font-size: 0.85rem;
-      color: var(--text-dim);
-    }
-
-    /* الأزرار */
-    .gold-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 32px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-soft);
-      background: linear-gradient(135deg, #e5c365 0%, #b38728 100%);
-      color: #1f030a;
-      font-family: 'Tajawal', sans-serif;
-      font-weight: 700;
-      font-size: 1rem;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      transition: transform 0.2s ease;
-    }
-
-    .gold-btn:hover {
-      transform: translateY(-2px);
-    }
-
-    /* نص الدعوة والعائلات (مطابق لترتيب ميثاق) */
-    .story-text {
-      font-family: 'Amiri', serif;
-      font-size: 1.3rem;
-      line-height: 2;
-      color: var(--text-main);
-      margin-bottom: 30px;
-    }
-
-    .blessing-label {
-      font-size: 0.95rem;
-      color: var(--gold);
-      margin-bottom: 10px;
-    }
-
-    .families-display {
-      font-family: 'Amiri', serif;
-      font-size: 1.7rem;
-      color: var(--gold-soft);
-      font-weight: 700;
-      margin-bottom: 24px;
-    }
-
-    .families-display em {
-      font-style: normal;
-      color: var(--gold);
-      margin: 0 12px;
-      font-size: 1.3rem;
-    }
-
-    .parents-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      max-width: 460px;
-      margin: 0 auto 28px;
-      padding: 18px 12px;
-      border-top: 1px solid var(--gold-border);
-      border-bottom: 1px solid var(--gold-border);
-    }
-
-    .parent-box span {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
-
-    .parent-box strong {
-      font-family: 'Amiri', serif;
-      font-size: 1.25rem;
-      color: var(--text-main);
-    }
-
-    /* مكان الحفل */
-    .hall-title {
-      font-family: 'Aref Ruqaa', serif;
-      font-size: 2.3rem;
-      color: var(--gold-soft);
-      margin-bottom: 8px;
-    }
-
-    .hall-sub {
-      color: var(--text-dim);
-      margin-bottom: 24px;
-      font-size: 1.05rem;
-    }
-
-    /* تأكيد الحضور + الفويس نوت */
-    .rsvp-box {
-      max-width: 460px;
-      margin: 0 auto;
-    }
-
-    .rsvp-radios {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .rsvp-radios label {
-      cursor: pointer;
-    }
-
-    .rsvp-radios input {
-      display: none;
-    }
-
-    .rsvp-radios div {
-      padding: 14px 10px;
-      border-radius: 14px;
-      border: 1px solid var(--gold-border);
-      background: rgba(255, 255, 255, 0.03);
-      transition: 0.25s;
-      font-weight: 500;
-    }
-
-    .rsvp-radios input:checked + div {
-      background: rgba(214, 178, 84, 0.22);
-      border-color: var(--gold-soft);
-      color: var(--gold-soft);
-    }
-
-    .text-input {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--gold-border);
-      background: rgba(0, 0, 0, 0.35);
-      color: var(--text-main);
-      font-family: 'Tajawal', sans-serif;
-      font-size: 1rem;
-      margin-bottom: 14px;
-      outline: none;
-    }
-
-    .text-input:focus {
-      border-color: var(--gold);
-    }
-
-    /* مسجل الصوت */
-    .voice-recorder {
-      margin: 26px 0;
-      padding: 20px;
-      border-radius: 18px;
-      border: 1px dashed var(--gold-border);
-      background: rgba(0, 0, 0, 0.22);
-    }
-
-    .mic-circle {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 2px solid var(--gold);
-      background: #3d0816;
-      color: var(--gold-soft);
-      font-size: 1.5rem;
-      cursor: pointer;
-      margin: 12px auto 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mic-circle.active {
-      background: #b91c1c;
-      animation: pulseMic 1.2s infinite;
-    }
-
-    @keyframes pulseMic {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
-      50% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
-    }
-
-    #rsvp-feedback {
-      display: none;
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(214, 178, 84, 0.16);
-      border: 1px solid var(--gold);
-      color: var(--gold-soft);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دعوة زفاف خالد & سندس</title>
+<meta name="description" content="بكل الحب ندعوكم لمشاركتنا فرحة زفاف خالد شلبي وسندس هاني، الثلاثاء ١٥ ديسمبر ٢٠٢٦ في قاعة شهرزاد.">
+<meta name="theme-color" content="#22040b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="دعوة زفاف خالد & سندس">
+<meta property="og:description" content="الثلاثاء ١٥ ديسمبر ٢٠٢٦ • الساعة الثامنة مساءً • قاعة شهرزاد">
+<meta property="og:locale" content="ar_EG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23d6b254'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%236e4c17' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#22040b;
+  --bg2:#4a0919;
+  --wine:#6b0f26;
+  --gold:#d6b254;
+  --gold-l:#f3e1a9;
+  --gold-d:#9c7a2e;
+  --ivory:#fdf8f0;
+  --ivory-dim:rgba(253,248,240,.72);
+  --line:rgba(214,178,84,.35);
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --f-title:'Aref Ruqaa',serif;
+  --f-poem:'Amiri',serif;
+  --f-ui:'Tajawal',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--f-ui);
+  color:var(--ivory);
+  background:var(--bg);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.8;
+}
+body.locked{overflow:hidden;height:100vh}
+/* velvet backdrop layers (fixed, works on iOS) */
+.velvet-bg,.velvet-noise{position:fixed;inset:0;pointer-events:none;z-index:0}
+.velvet-bg{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(140,24,52,.55) 0%, transparent 60%),
+    radial-gradient(90% 60% at 100% 55%, rgba(74,9,25,.85) 0%, transparent 70%),
+    radial-gradient(90% 60% at 0% 80%, rgba(74,9,25,.8) 0%, transparent 70%),
+    radial-gradient(100% 50% at 50% 115%, rgba(120,20,44,.5) 0%, transparent 70%),
+    linear-gradient(180deg,#22040b 0%,#36060f 45%,#22040b 100%);
+}
+.velvet-noise{
+  opacity:.16;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(130% 90% at 50% 45%, transparent 55%, rgba(10,0,3,.65) 100%)}
+#dust{position:fixed;inset:0;z-index:1;pointer-events:none}
+main{position:relative;z-index:2}
+
+/* ========== typography helpers ========== */
+.gold-text{
+  background:linear-gradient(100deg,#a8822f 0%,#f3e1a9 22%,#d6b254 42%,#fff4cf 55%,#c9a24a 72%,#f3e1a9 88%,#b08a36 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:shimmer 7s linear infinite;
+}
+@keyframes shimmer{to{background-position:-220% 0}}
+.eyebrow{font-family:var(--f-ui);font-weight:500;font-size:.8rem;letter-spacing:.35em;color:var(--gold);opacity:.9}
+.h-title{font-family:var(--f-title);font-weight:700;font-size:clamp(2rem,8.5vw,2.8rem);line-height:1.6;padding:.1em 0}
+.poem{font-family:var(--f-poem);font-size:clamp(1.15rem,4.6vw,1.35rem);line-height:2.15;color:var(--ivory-dim)}
+
+/* ========== envelope overlay ========== */
+#envelope{
+  position:fixed;inset:0;z-index:100;
+  perspective:1400px;
+  display:flex;align-items:center;justify-content:center;
+  background:#2a050e;
+  transition:opacity 1.1s var(--ease) 1.25s, visibility 0s linear 2.4s;
+}
+#envelope .env-body,#envelope .env-flap,#envelope .env-pocket{position:absolute;inset:0}
+.env-body{
+  background:
+    radial-gradient(80% 55% at 50% 50%, rgba(125,20,46,.55) 0%, transparent 70%),
+    linear-gradient(180deg,#3d0713,#22040b);
+}
+.env-body::after,.env-flap::after,.env-pocket::after{
+  content:"";position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.env-pocket{
+  clip-path:polygon(0 100%,0 0,50% 54%,100% 0,100% 100%);
+  background:linear-gradient(0deg,#3b0713 0%,#4a0919 55%,#2f0510 100%);
+  filter:drop-shadow(0 -6px 18px rgba(0,0,0,.45));
+}
+.env-flap{
+  clip-path:polygon(0 0,100% 0,50% 54%);
+  background:linear-gradient(180deg,#5a0c20 0%,#46081a 60%,#360612 100%);
+  transform-origin:50% 0;
+  transform:rotateX(0deg);
+  transition:transform 1.25s cubic-bezier(.6,.05,.28,1) .35s, filter 1.2s ease .35s;
+  z-index:3;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));
+}
+.env-lines{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;transition:opacity .6s ease .2s}
+.env-lines line,.env-lines rect,.env-lines polyline{vector-effect:non-scaling-stroke}
+.env-frame{position:absolute;inset:14px;border:1px solid rgba(214,178,84,.35);z-index:4;pointer-events:none;transition:opacity .6s ease}
+.env-frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(214,178,84,.18)}
+.env-top,.env-bottom{position:absolute;left:0;right:0;z-index:5;text-align:center;pointer-events:none;transition:opacity .6s ease,transform .8s var(--ease)}
+.env-top{top:calc(9vh + env(safe-area-inset-top))}
+.env-bottom{bottom:calc(8vh + env(safe-area-inset-bottom))}
+.env-top .eyebrow{display:block;margin-bottom:.4rem}
+.env-names{font-family:var(--f-title);font-size:clamp(1.4rem,6vw,1.9rem);line-height:1.7}
+.env-hint{font-family:var(--f-ui);font-size:.95rem;color:var(--gold-l);letter-spacing:.08em;animation:hintPulse 2.4s ease-in-out infinite}
+.env-sub{display:block;margin-top:.35rem;font-size:.75rem;color:rgba(253,248,240,.5);letter-spacing:.2em}
+@keyframes hintPulse{0%,100%{opacity:.55}50%{opacity:1}}
+
+.seal{
+  position:absolute;left:50%;top:54%;
+  width:clamp(132px,38vw,172px);aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border:0;background:none;cursor:pointer;z-index:6;
+  border-radius:50%;
+  transition:transform .6s var(--ease), opacity .5s ease .25s;
+  outline:none;
+}
+.seal:focus-visible{box-shadow:0 0 0 3px rgba(243,225,169,.6)}
+.seal svg{width:100%;height:100%;overflow:visible;display:block;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.seal-glow{position:absolute;inset:-28%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(243,225,169,.38) 0%,rgba(214,178,84,.14) 40%,transparent 68%);
+  animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{transform:scale(.88);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+.seal:active{transform:translate(-50%,-50%) scale(.95)}
+
+#envelope.opening .seal{transform:translate(-50%,-50%) scale(1.25) rotate(-8deg);opacity:0}
+#envelope.opening .env-flap{transform:rotateX(-178deg);filter:drop-shadow(0 -10px 22px rgba(0,0,0,.2)) brightness(.7)}
+#envelope.opening .env-lines,#envelope.opening .env-frame{opacity:0}
+#envelope.opening .env-top{opacity:0;transform:translateY(-20px)}
+#envelope.opening .env-bottom{opacity:0;transform:translateY(20px)}
+#envelope.opening .env-pocket{transition:transform 1.2s var(--ease) 1.1s;transform:translateY(105%)}
+#envelope.opening{opacity:0;visibility:hidden}
+#envelope.gone{display:none}
+
+/* ========== audio button ========== */
+.audio-btn{
+  position:fixed;z-index:60;
+  top:calc(16px + env(safe-area-inset-top));left:16px;
+  width:52px;height:52px;border-radius:50%;
+  border:1px solid rgba(214,178,84,.6);
+  background:radial-gradient(circle at 35% 30%,rgba(90,14,34,.92),rgba(34,4,11,.92));
+  box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 0 0 3px rgba(214,178,84,.08);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;transform:scale(.6);pointer-events:none;
+  transition:opacity .6s ease,transform .6s var(--ease);
+}
+.audio-btn.show{opacity:1;transform:scale(1);pointer-events:auto}
+.audio-btn::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(214,178,84,.25)}
+.audio-btn.playing::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(243,225,169,.6);animation:ring 2.2s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.45);opacity:0}}
+.eq{display:flex;align-items:flex-end;gap:3px;height:18px}
+.eq span{width:3px;height:4px;border-radius:2px;background:linear-gradient(0deg,var(--gold),var(--gold-l));transition:height .3s ease}
+.audio-btn.playing .eq span{animation:eq 1s ease-in-out infinite}
+.audio-btn.playing .eq span:nth-child(2){animation-delay:-.35s;animation-duration:.8s}
+.audio-btn.playing .eq span:nth-child(3){animation-delay:-.6s;animation-duration:1.15s}
+.audio-btn.playing .eq span:nth-child(4){animation-delay:-.15s;animation-duration:.9s}
+@keyframes eq{0%,100%{height:4px}50%{height:18px}}
+.audio-btn .mute-x{position:absolute;width:26px;height:1.5px;background:var(--gold-l);transform:rotate(-45deg);opacity:0;transition:opacity .3s}
+.audio-btn.unavailable .mute-x{opacity:.85}
+
+/* ========== sections ========== */
+section{position:relative;padding:84px 24px;text-align:center}
+.wrap{max-width:540px;margin:0 auto}
+.reveal{opacity:0;transform:translateY(30px);filter:blur(4px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease),filter 1.1s var(--ease);transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none;filter:none}
+
+.divider{display:block;width:min(280px,72%);height:28px;margin:0 auto;overflow:visible}
+.divider.sm{width:min(180px,50%)}
+
+/* hero */
+#hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:96px;padding-bottom:110px}
+.hero-arch{position:absolute;top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,86vw);height:auto;opacity:.5;pointer-events:none}
+.hero-names{font-family:var(--f-title);font-weight:700;line-height:1.5;margin:1.1rem 0 .4rem}
+.hero-names .n{display:block;font-size:clamp(2.7rem,13vw,4.2rem);padding:.08em .1em}
+.hero-names .amp{display:block;font-family:var(--f-poem);font-size:clamp(1.6rem,7vw,2.2rem);color:var(--gold);margin:-.2em 0;opacity:.9}
+.basmala{font-family:var(--f-poem);font-size:clamp(1.25rem,5.2vw,1.5rem);color:var(--gold-l);margin:1.4rem 0 .6rem}
+.verse{font-family:var(--f-poem);font-size:clamp(1.12rem,4.7vw,1.32rem);line-height:2.2;color:var(--ivory);max-width:30ch;margin:0 auto}
+.verse-ref{display:block;font-family:var(--f-ui);font-size:.78rem;color:rgba(214,178,84,.8);margin-top:.4rem;letter-spacing:.1em}
+.hero-date{margin-top:1.6rem;font-family:var(--f-ui);font-size:.95rem;letter-spacing:.12em;color:var(--gold-l)}
+.hero-date b{font-weight:500;color:var(--ivory)}
+.scroll-cue{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--gold-l);font-size:.8rem;letter-spacing:.15em;text-decoration:none;opacity:.85}
+.scroll-cue .mouse{width:22px;height:34px;border:1.5px solid rgba(214,178,84,.75);border-radius:12px;position:relative}
+.scroll-cue .mouse::after{content:"";position:absolute;top:6px;left:50%;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--gold-l);animation:wheel 1.8s ease-in-out infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(11px);opacity:0}100%{opacity:0}}
+
+/* invitation */
+.invite-text{margin-top:1.4rem}
+.invite-text p+p{margin-top:1rem}
+.date-trio{display:flex;align-items:stretch;justify-content:center;margin:2.4rem auto 0;max-width:420px}
+.date-trio > div{flex:1;padding:.4rem .6rem}
+.date-trio .mid{border-inline:1px solid var(--line)}
+.date-trio .lbl{display:block;font-size:.78rem;color:var(--gold);letter-spacing:.15em}
+.date-trio .val{display:block;font-family:var(--f-poem);font-size:1.25rem;color:var(--ivory);line-height:1.6}
+.date-trio .big{font-family:var(--f-title);font-size:2.6rem;line-height:1.3}
+
+/* countdown */
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:2.2rem auto 0;max-width:420px}
+.cd-unit{position:relative;padding:.6rem .2rem}
+.cd-unit+.cd-unit::before{content:"";position:absolute;right:0;top:20%;bottom:20%;width:1px;background:linear-gradient(180deg,transparent,var(--line),transparent)}
+.cd-num{display:block;font-family:var(--f-poem);font-weight:700;font-size:clamp(2rem,9vw,2.7rem);line-height:1.25;font-variant-numeric:tabular-nums}
+.cd-lbl{display:block;font-size:.78rem;color:var(--ivory-dim);letter-spacing:.08em;margin-top:.2rem}
+.cd-done{display:none;font-family:var(--f-title);font-size:1.8rem;margin-top:1.6rem}
+.countdown.finished{display:none}
+.countdown.finished + .cd-done{display:block}
+
+/* buttons */
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+  font-family:var(--f-ui);font-weight:500;font-size:1rem;
+  padding:.95rem 1.8rem;min-height:52px;border-radius:999px;cursor:pointer;
+  color:#2a050e;text-decoration:none;border:0;
+  background:linear-gradient(135deg,#f3e1a9 0%,#d6b254 45%,#b8923e 100%);
+  box-shadow:0 8px 24px rgba(214,178,84,.25),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 6px rgba(110,76,23,.35);
+  overflow:hidden;transition:transform .25s var(--ease),box-shadow .3s ease;
+}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,70%{left:-60%}100%{left:130%}}
+.btn:active{transform:scale(.97)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-ghost{color:var(--gold-l);background:transparent;border:1px solid rgba(214,178,84,.55);box-shadow:none}
+.btn-ghost::after{display:none}
+.btn-row{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:2rem}
+.link-sub{display:inline-block;margin-top:1rem;font-size:.85rem;color:var(--gold-l);opacity:.8;text-decoration:none;border-bottom:1px dashed rgba(214,178,84,.5)}
+
+/* families */
+.blessing-lead{font-family:var(--f-poem);font-size:1.3rem;color:var(--gold-l);margin-top:.6rem}
+.families{display:flex;align-items:center;justify-content:center;gap:1.1rem;margin-top:1.2rem;flex-wrap:wrap}
+.families .fam{font-family:var(--f-title);font-size:clamp(1.8rem,8vw,2.3rem);line-height:1.6}
+.families .and{font-family:var(--f-poem);color:var(--gold);font-size:1.4rem}
+
+/* venue */
+.venue-icon{width:110px;height:auto;margin:0 auto 1rem;display:block}
+.venue-name{font-family:var(--f-title);font-size:clamp(2.4rem,11vw,3.2rem);line-height:1.5}
+.venue-meta{margin-top:.6rem;color:var(--ivory-dim);font-size:.98rem}
+
+/* RSVP */
+.rsvp-form{margin-top:2rem;text-align:right}
+.field{margin-bottom:1.6rem}
+.field > label,.field > .flabel{display:block;font-size:.85rem;color:var(--gold);letter-spacing:.06em;margin-bottom:.5rem}
+.input,.textarea{
+  width:100%;font-family:var(--f-ui);font-size:1.05rem;color:var(--ivory);
+  background:rgba(253,248,240,.04);
+  border:1px solid rgba(214,178,84,.28);border-radius:14px;
+  padding:.85rem 1rem;outline:none;transition:border-color .3s,background .3s,box-shadow .3s;
+}
+.textarea{min-height:110px;resize:vertical;font-family:var(--f-poem);font-size:1.1rem;line-height:1.9}
+.input::placeholder,.textarea::placeholder{color:rgba(253,248,240,.35)}
+.input:focus,.textarea:focus{border-color:var(--gold);background:rgba(253,248,240,.07);box-shadow:0 0 0 4px rgba(214,178,84,.12)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{
+  display:flex;align-items:center;justify-content:center;gap:.5rem;text-align:center;
+  padding:.9rem .6rem;min-height:56px;border-radius:14px;cursor:pointer;
+  border:1px solid rgba(214,178,84,.3);background:rgba(253,248,240,.03);
+  font-size:.98rem;color:var(--ivory-dim);transition:all .3s var(--ease)
+}
+.choice label .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(214,178,84,.7);flex:none;position:relative;transition:all .3s}
+.choice input:checked + label{border-color:var(--gold);color:var(--ivory);background:linear-gradient(135deg,rgba(214,178,84,.18),rgba(214,178,84,.06));box-shadow:inset 0 0 0 1px rgba(214,178,84,.35)}
+.choice input:checked + label .dot{background:var(--gold);box-shadow:0 0 0 3px rgba(214,178,84,.25)}
+.choice input:focus-visible + label{box-shadow:0 0 0 3px rgba(243,225,169,.45)}
+.err{display:none;color:#ffb4a8;font-size:.82rem;margin-top:.4rem}
+.field.invalid .err{display:block}
+.field.invalid .input,.field.invalid .choice label{border-color:rgba(255,150,130,.6)}
+
+/* voice recorder */
+.voice{
+  margin:2.2rem 0 1.8rem;padding:1.6rem 1.2rem 1.4rem;text-align:center;border-radius:22px;
+  background:linear-gradient(180deg,rgba(214,178,84,.08),rgba(214,178,84,.02));
+  border:1px solid rgba(214,178,84,.22);position:relative
+}
+.voice-title{font-family:var(--f-title);font-size:1.6rem;line-height:1.5}
+.voice-sub{font-size:.85rem;color:var(--ivory-dim);margin-top:.2rem}
+.mic-btn{
+  position:relative;width:84px;height:84px;border-radius:50%;margin:1.3rem auto .8rem;display:flex;align-items:center;justify-content:center;
+  border:0;cursor:pointer;color:#2a050e;
+  background:radial-gradient(circle at 35% 30%,#fff3cc 0%,#e7c977 35%,#c49a40 75%,#8f6a24 100%);
+  box-shadow:0 10px 26px rgba(214,178,84,.3),inset 0 2px 2px rgba(255,255,255,.6),inset 0 -4px 10px rgba(110,76,23,.45);
+  transition:transform .25s var(--ease)
+}
+.mic-btn:active{transform:scale(.94)}
+.mic-btn svg{width:34px;height:34px}
+.mic-btn .ic-stop{display:none}
+.mic-btn::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(214,178,84,.35)}
+.voice.recording .mic-btn{background:radial-gradient(circle at 35% 30%,#ff9d8a,#c2304a 55%,#7a0f24 100%);color:#fff}
+.voice.recording .mic-btn .ic-mic{display:none}
+.voice.recording .mic-btn .ic-stop{display:block}
+.voice.recording .mic-btn::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,140,120,.6);animation:ring 1.4s ease-out infinite}
+.rec-meta{display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:.9rem;color:var(--ivory-dim);min-height:1.6rem}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#ff6b5a;display:none;animation:blink 1s steps(2) infinite}
+.voice.recording .rec-dot{display:inline-block}
+@keyframes blink{50%{opacity:.2}}
+.rec-time{font-variant-numeric:tabular-nums;font-family:var(--f-ui);font-weight:500;color:var(--gold-l);letter-spacing:.06em}
+.levels{display:flex;align-items:center;justify-content:center;gap:3px;height:38px;margin:.6rem auto 0;max-width:260px;opacity:.35;transition:opacity .3s}
+.voice.recording .levels{opacity:1}
+.levels span{flex:1;max-width:5px;height:4px;border-radius:3px;background:linear-gradient(0deg,var(--gold),var(--gold-l));transition:height .08s linear}
+.player{display:none;align-items:center;gap:.9rem;margin:1.2rem 0 .4rem;padding:.7rem .9rem;border-radius:999px;background:rgba(34,4,11,.55);border:1px solid rgba(214,178,84,.3)}
+.voice.has-rec .player{display:flex}
+.voice.has-rec .mic-wrap{display:none}
+.play-btn{width:44px;height:44px;flex:none;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2a050e;background:linear-gradient(135deg,#f3e1a9,#c9a24a)}
+.play-btn svg{width:18px;height:18px}
+.play-btn .ic-pause{display:none}
+.player.playing .play-btn .ic-play{display:none}
+.player.playing .play-btn .ic-pause{display:block}
+.track{flex:1;height:5px;border-radius:5px;background:rgba(253,248,240,.15);position:relative;overflow:hidden;cursor:pointer}
+.track i{position:absolute;inset:0 0 0 auto;width:0;background:linear-gradient(270deg,var(--gold-l),var(--gold));border-radius:5px}
+.p-time{font-size:.82rem;color:var(--gold-l);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:center}
+.rec-actions{display:none;justify-content:center;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
+.voice.has-rec .rec-actions{display:flex}
+.chip{font-family:var(--f-ui);font-size:.88rem;color:var(--gold-l);background:transparent;border:1px solid rgba(214,178,84,.45);border-radius:999px;padding:.55rem 1.1rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.chip svg{width:16px;height:16px}
+.voice-msg{font-size:.85rem;color:#ffcbbf;margin-top:.6rem;display:none}
+.voice-msg.show{display:block}
+.voice-ok{display:none;font-size:.85rem;color:var(--gold-l);margin-top:.5rem}
+.voice.has-rec .voice-ok{display:block}
+.submit-wrap{text-align:center;margin-top:.6rem}
+.submit-wrap .btn{width:100%;max-width:340px}
+
+/* confirmation */
+.confirm{display:none;text-align:center;margin-top:2rem;padding:2rem 1.2rem;border-radius:24px;border:1px solid rgba(214,178,84,.3);background:linear-gradient(180deg,rgba(214,178,84,.1),rgba(214,178,84,.02))}
+.confirm.show{display:block;animation:pop .8s var(--ease)}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.check{width:76px;height:76px;margin:0 auto 1rem;display:block}
+.check circle{stroke-dasharray:226;stroke-dashoffset:226;animation:draw 1s var(--ease) .2s forwards}
+.check path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s var(--ease) .9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.confirm h3{font-family:var(--f-title);font-size:1.9rem;line-height:1.6}
+.confirm p{font-family:var(--f-poem);font-size:1.15rem;color:var(--ivory-dim);margin-top:.4rem}
+.confirm .btn-row{flex-direction:column;align-items:center}
+.confirm .btn-row .btn{width:100%;max-width:320px}
+.btn-wa{background:linear-gradient(135deg,#f3e1a9 0%,#d6b254 50%,#b8923e 100%)}
+
+/* footer */
+footer{position:relative;z-index:2;text-align:center;padding:60px 24px calc(70px + env(safe-area-inset-bottom))}
+.mono{width:96px;height:96px;margin:0 auto 1rem;display:block}
+.footer-line{font-family:var(--f-title);font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.7}
+.footer-sub{font-size:.85rem;color:rgba(253,248,240,.5);margin-top:.6rem;letter-spacing:.12em}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);z-index:120;background:rgba(34,4,11,.95);border:1px solid rgba(214,178,84,.5);color:var(--ivory);padding:.7rem 1.3rem;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:all .4s var(--ease);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (min-width:768px){
+  section{padding:110px 32px}
+  .rsvp-form{max-width:480px;margin-inline:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important;transition-delay:0s!important}
+  .reveal{opacity:1;transform:none;filter:none}
+}
+</style>
 </head>
-<body>
+<body class="locked">
 
-  <div class="velvet-texture"></div>
+<div class="velvet-bg" aria-hidden="true"></div>
+<div class="velvet-noise" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
 
-  <!-- ==================== ملف الأغنية ==================== -->
-  <!-- ارفع ملف الأغنية MP3 على GitHub في نفس المجلد وسمّيه song.mp3 -->
-  <audio id="wedding-song" loop preload="auto">
-    <source src="song.mp3" type="audio/mpeg">
-  </audio>
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d6b254" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#d6b254"/>
+      <stop offset=".5" stop-color="#f3e1a9"/>
+      <stop offset=".75" stop-color="#d6b254"/>
+      <stop offset="1" stop-color="#d6b254" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gGoldSolid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3e1a9"/>
+      <stop offset=".5" stop-color="#d6b254"/>
+      <stop offset="1" stop-color="#a8822f"/>
+    </linearGradient>
+    <symbol id="ornament" viewBox="0 0 280 28">
+      <line x1="0" y1="14" x2="104" y2="14" stroke="url(#gGold)" stroke-width="1"/>
+      <line x1="176" y1="14" x2="280" y2="14" stroke="url(#gGold)" stroke-width="1"/>
+      <circle cx="98" cy="14" r="1.6" fill="#d6b254"/>
+      <circle cx="182" cy="14" r="1.6" fill="#d6b254"/>
+      <path d="M140 3 L149 14 L140 25 L131 14 Z" fill="none" stroke="#d6b254" stroke-width="1"/>
+      <path d="M140 8 L144.5 14 L140 20 L135.5 14 Z" fill="#f3e1a9"/>
+      <path d="M128 14 C122 8 114 8 110 14 C114 20 122 20 128 14 Z" fill="none" stroke="#d6b254" stroke-width=".9"/>
+      <path d="M152 14 C158 8 166 8 170 14 C166 20 158 20 152 14 Z" fill="none" stroke="#d6b254" stroke-width=".9"/>
+    </symbol>
+  </defs>
+</svg>
 
-  <!-- زرار التحكم في الصوت -->
-  <button class="music-toggle paused" id="music-btn" onclick="toggleMusic()" title="تشغيل / إيقاف الموسيقى" aria-label="الموسيقى">
-    <div class="music-bars">
-      <span></span><span></span><span></span><span></span>
-    </div>
-  </button>
+<!-- ================= ENVELOPE ================= -->
+<div id="envelope" role="dialog" aria-label="دعوة زفاف خالد وسندس">
+  <div class="env-body"></div>
+  <div class="env-pocket"></div>
+  <div class="env-flap"></div>
+  <svg class="env-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="0,0 50,54 100,0" fill="none" stroke="#d6b254" stroke-opacity=".75" stroke-width="1"/>
+    <polyline points="0,100 50,54 100,100" fill="none" stroke="#d6b254" stroke-opacity=".35" stroke-width="1"/>
+    <polyline points="2.5,0 50,51.2 97.5,0" fill="none" stroke="#d6b254" stroke-opacity=".25" stroke-width="1"/>
+  </svg>
+  <div class="env-frame" aria-hidden="true"></div>
 
-  <!-- ==================== 1. شاشة الختم الافتتاحية ==================== -->
-  <div id="seal-overlay" onclick="openSeal()">
-    <div class="envelope-lines"></div>
-    <div class="wax-seal-btn">
-      <span>خ &amp; س</span>
-    </div>
-    <p class="seal-caption">اضغط على الختم</p>
+  <div class="env-top">
+    <span class="eyebrow">دعوة خاصة</span>
+    <div class="env-names gold-text">خالد & سندس</div>
   </div>
 
-  <!-- ==================== 2. الواجهة الرئيسية ==================== -->
-  <section class="hero-section">
-    <div class="top-couple-header">
-      <div class="groom-name">خالد شلبي</div>
-      <span class="and-waw">و</span>
-      <div class="bride-name">سندس هاني</div>
-    </div>
+  <button class="seal" id="seal" type="button" aria-label="اضغط على الختم لفتح الدعوة">
+    <span class="seal-glow"></span>
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="sealOuter" cx="36%" cy="30%" r="78%">
+          <stop offset="0" stop-color="#fff7d6"/>
+          <stop offset=".16" stop-color="#f3e1a9"/>
+          <stop offset=".42" stop-color="#d6b254"/>
+          <stop offset=".72" stop-color="#a47a2c"/>
+          <stop offset="1" stop-color="#5e4012"/>
+        </radialGradient>
+        <radialGradient id="sealInner" cx="64%" cy="70%" r="80%">
+          <stop offset="0" stop-color="#f6e4ad"/>
+          <stop offset=".35" stop-color="#d9b65c"/>
+          <stop offset=".75" stop-color="#a37a2d"/>
+          <stop offset="1" stop-color="#7a5719"/>
+        </radialGradient>
+        <linearGradient id="sealText" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff2c4"/>
+          <stop offset=".5" stop-color="#e4c46f"/>
+          <stop offset="1" stop-color="#b08834"/>
+        </linearGradient>
+      </defs>
+      <path id="sealBlob" fill="url(#sealOuter)"/>
+      <path id="sealBlobRim" fill="none" stroke="rgba(255,244,205,.45)" stroke-width="1.2"/>
+      <circle cx="100" cy="100" r="68" fill="url(#sealInner)"/>
+      <circle cx="100" cy="100" r="68" fill="none" stroke="#6e4c17" stroke-opacity=".55" stroke-width="2.4"/>
+      <circle cx="100.8" cy="101" r="68" fill="none" stroke="#fff3cc" stroke-opacity=".35" stroke-width="1" transform="translate(-1.6 -1.6)"/>
+      <circle cx="100" cy="100" r="59" fill="none" stroke="#7a5719" stroke-opacity=".7" stroke-width="2.2" stroke-dasharray=".1 6.2" stroke-linecap="round"/>
+      <g font-family="'Aref Ruqaa',serif" font-weight="700" font-size="46" text-anchor="middle" direction="rtl">
+        <text x="101.6" y="117.6" fill="#4e3410" fill-opacity=".65">خ & س</text>
+        <text x="99" y="115" fill="#fff6d4" fill-opacity=".7">خ & س</text>
+        <text x="100" y="116" fill="url(#sealText)">خ & س</text>
+      </g>
+      <g fill="#7a5719" fill-opacity=".6">
+        <path d="M100 47 l3 5 -3 5 -3 -5z"/>
+        <path d="M100 143 l3 5 -3 5 -3 -5z"/>
+      </g>
+      <ellipse cx="74" cy="58" rx="24" ry="9" fill="#fff" fill-opacity=".18" transform="rotate(-28 74 58)"/>
+    </svg>
+  </button>
 
-    <div class="quran-block">
-      <p class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
-      <p class="ayah">
-        وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍ لِّقَوْمٍ يَتَفَكَّرُونَ ۝٢١
+  <div class="env-bottom">
+    <div class="env-hint">اضغط على الختم</div>
+    <span class="env-sub">الثلاثاء ١٥ ديسمبر ٢٠٢٦</span>
+  </div>
+</div>
+
+<!-- ================= AUDIO ================= -->
+<audio id="bgm" src="song.mp3" loop preload="auto"></audio>
+<button class="audio-btn" id="audioBtn" type="button" aria-label="تشغيل الموسيقى">
+  <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+  <span class="mute-x" aria-hidden="true"></span>
+</button>
+
+<main id="main">
+
+  <!-- ================= HERO ================= -->
+  <section id="hero">
+    <svg class="hero-arch" viewBox="0 0 360 120" aria-hidden="true">
+      <path d="M10 118 V70 Q10 10 180 6 Q350 10 350 70 V118" fill="none" stroke="url(#gGold)" stroke-width="1"/>
+      <path d="M24 118 V74 Q24 22 180 18 Q336 22 336 74 V118" fill="none" stroke="#d6b254" stroke-opacity=".35" stroke-width=".8"/>
+      <path d="M180 0 l5 6 -5 6 -5 -6z" fill="#f3e1a9"/>
+    </svg>
+
+    <div class="wrap">
+      <div class="eyebrow reveal">دعوة زفاف</div>
+      <h1 class="hero-names">
+        <span class="n gold-text reveal" style="--d:.1s">خالد شلبي</span>
+        <span class="amp reveal" style="--d:.25s">&</span>
+        <span class="n gold-text reveal" style="--d:.4s">سندس هاني</span>
+      </h1>
+      <svg class="divider reveal" style="--d:.55s" aria-hidden="true"><use href="#ornament" width="100%" height="100%"/></svg>
+      <p class="basmala reveal" style="--d:.65s">بسم الله الرحمن الرحيم</p>
+      <p class="verse reveal" style="--d:.8s">
+        ﴿وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً﴾
+        <span class="verse-ref">سورة الروم • الآية ٢١</span>
       </p>
-      <p class="surah">سورة الروم</p>
+      <p class="hero-date reveal" style="--d:.95s"><b>الثلاثاء</b> • ١٥ ديسمبر ٢٠٢٦</p>
     </div>
 
-    <div class="scroll-down">
+    <a href="#invite" class="scroll-cue" aria-label="مرّر للأسفل">
+      <span class="mouse" aria-hidden="true"></span>
       <span>مرّر للأسفل</span>
-      <span>⌄</span>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ==================== 3. العداد التنازلي ==================== -->
-  <section>
-    <p class="eyebrow">يتبقّى على ليلة العمر</p>
-    <h2>على موعدٍ مع الفرح</h2>
-    <p class="date-line">الثلاثاء • ١٥ ديسمبر ٢٠٢٦</p>
-
-    <div class="countdown-row" id="countdown-box">
-      <div class="cd-item"><strong id="d">00</strong><span>يوم</span></div>
-      <div class="cd-item"><strong id="h">00</strong><span>ساعة</span></div>
-      <div class="cd-item"><strong id="m">00</strong><span>دقيقة</span></div>
-      <div class="cd-item"><strong id="s">00</strong><span>ثانية</span></div>
-    </div>
-
-    <button class="gold-btn" onclick="saveToCalendar()">
-      أضف الموعد إلى التقويم
-    </button>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ==================== 4. بداية أجمل حكاية والعائلات ==================== -->
-  <section>
-    <h2>بداية أجمل حكاية</h2>
-    <p class="story-text">
-      وهذه ليلتنا التي تملؤها السعادة والدفء، نتمنّى أن تزيّنها وجوهكم وتكتمل فرحتنا بحضوركم، لنلتقي على الفرح ونشهد بداية العمر الجديد، تحيطه المحبّة وتباركه دعوات من نحب.
-    </p>
-
-    <p class="blessing-label">بمباركة أهلهم الكرام</p>
-    <div class="families-display">
-      عائلة شلبي <em>و</em> عائلة هاني
-    </div>
-
-    <div class="parents-grid">
-      <div class="parent-box">
-        <span>والد العريس</span>
-        <strong>أ. شلبي</strong>
-      </div>
-      <div class="parent-box">
-        <span>والد العروسة</span>
-        <strong>أ. هاني</strong>
-      </div>
-    </div>
-
-    <p class="story-text" style="font-size: 1.15rem; margin-bottom: 0;">
-      بقلوبٍ مفعمة بالفرح والامتنان، يتشرّف الأهل بدعوتكم للمشاركة في هذه الليلة المباركة.
-    </p>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ==================== 5. مكان الحفل ==================== -->
-  <section>
-    <p class="eyebrow">بانتظاركم في</p>
-    <h2>مكان الحفل</h2>
-    <div class="hall-title">قاعة شهرزاد</div>
-    <p class="hall-sub">الثلاثاء ١٥ ديسمبر ٢٠٢٦ — الساعة ٨:٠٠ مساءً</p>
-
-    <a href="https://share.google/fbOxgzhdiZiZ1oiXK" target="_blank" rel="noopener noreferrer" class="gold-btn">
-      افتح الموقع على الخريطة
     </a>
   </section>
 
-  <div class="section-divider"></div>
-
-  <!-- ==================== 6. تأكيد الحضور والفويس ==================== -->
-  <section>
-    <h2>تأكيد الحضور</h2>
-    <p class="eyebrow" style="margin-bottom: 22px;">يسعدنا أن نعرف إن كنتم ستشاركوننا الفرحة</p>
-
-    <form class="rsvp-box" onsubmit="handleRSVP(event)">
-      <input type="text" id="guestName" class="text-input" placeholder="الاسم الكريم" required />
-
-      <div class="rsvp-radios">
-        <label>
-          <input type="radio" name="att" value="سأحضر بإذن الله" checked />
-          <div>سأحضر بإذن الله</div>
-        </label>
-        <label>
-          <input type="radio" name="att" value="أعتذر عن الحضور" />
-          <div>أعتذر عن الحضور</div>
-        </label>
+  <!-- ================= INVITATION ================= -->
+  <section id="invite">
+    <div class="wrap">
+      <div class="eyebrow reveal">بكل الحب</div>
+      <h2 class="h-title gold-text reveal" style="--d:.1s">نتشرف بدعوتكم</h2>
+      <div class="invite-text poem">
+        <p class="reveal" style="--d:.2s">وهذه ليلتنا التي تملؤها السعادة والدفء، ليلة نجمع فيها قلبين على المودة والرحمة، ونبدأ معاً حكاية العمر.</p>
+        <p class="reveal" style="--d:.3s">ويسعدنا أن تكونوا معنا، فحضوركم يُكمل فرحتنا، ودعواتكم أجمل ما نحمله إلى بيتنا الجديد.</p>
       </div>
 
-      <input type="text" id="guestNote" class="text-input" placeholder="اكتب تهنئة للعروسين (اختياري)" />
-
-      <!-- تسجيل فويس للتهنئة -->
-      <div class="voice-recorder">
-        <strong style="color: var(--gold-soft); display: block;">سجّل فويس للتهنئة</strong>
-        <small style="color: var(--text-dim);">اضغط وتحدّث</small>
-        <button type="button" class="mic-circle" id="micBtn" onclick="toggleMic()">🎙️</button>
-        <div id="recTime" style="font-family: monospace; color: var(--gold-soft);">0:00</div>
-        <div id="audioResult" style="display:none; margin-top: 12px;">
-          <audio id="player" controls style="width: 100%; height: 36px;"></audio>
+      <div class="date-trio reveal" style="--d:.4s">
+        <div>
+          <span class="lbl">اليوم</span>
+          <span class="val">الثلاثاء</span>
+        </div>
+        <div class="mid">
+          <span class="lbl">ديسمبر</span>
+          <span class="val big gold-text">١٥</span>
+          <span class="lbl">٢٠٢٦</span>
+        </div>
+        <div>
+          <span class="lbl">الساعة</span>
+          <span class="val">٨:٠٠ مساءً</span>
         </div>
       </div>
-
-      <button type="submit" class="gold-btn" style="width: 100%;">إرسال</button>
-
-      <div id="rsvp-feedback"></div>
-    </form>
+    </div>
   </section>
 
-  <script>
-    const song = document.getElementById('wedding-song');
-    const musicBtn = document.getElementById('music-btn');
+  <svg class="divider reveal" aria-hidden="true"><use href="#ornament" width="100%" height="100%"/></svg>
 
-    // فتح الختم + تشغيل الأغنية تلقائياً
-    function openSeal() {
-      document.getElementById('seal-overlay').classList.add('hidden');
-      song.play().then(() => {
-        musicBtn.classList.remove('paused');
-      }).catch(() => {
-        // في حالة عدم رفع ملف song.mp3 بعد
-      });
+  <!-- ================= COUNTDOWN ================= -->
+  <section id="countdown">
+    <div class="wrap">
+      <div class="eyebrow reveal">العدّ التنازلي</div>
+      <h2 class="h-title gold-text reveal" style="--d:.1s">على موعد مع الفرح</h2>
+
+      <div class="countdown reveal" id="cd" style="--d:.2s" aria-live="off">
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdD">٠</span><span class="cd-lbl">أيام</span></div>
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdH">٠</span><span class="cd-lbl">ساعات</span></div>
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdM">٠</span><span class="cd-lbl">دقائق</span></div>
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdS">٠</span><span class="cd-lbl">ثوانٍ</span></div>
+      </div>
+      <div class="cd-done gold-text">حان موعد الفرح</div>
+
+      <div class="btn-row reveal" style="--d:.3s">
+        <button class="btn" id="icsBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3M12 13v5M9.5 15.5h5"/></svg>
+          أضف الموعد إلى التقويم
+        </button>
+      </div>
+      <a class="link-sub reveal" id="gcalLink" style="--d:.35s" target="_blank" rel="noopener">أو أضفه إلى تقويم Google</a>
+    </div>
+  </section>
+
+  <svg class="divider reveal" aria-hidden="true"><use href="#ornament" width="100%" height="100%"/></svg>
+
+  <!-- ================= FAMILIES ================= -->
+  <section id="families">
+    <div class="wrap">
+      <div class="eyebrow reveal">بارك الله لهما وبارك عليهما</div>
+      <p class="blessing-lead reveal" style="--d:.1s">بمباركة أهلهم الكرام</p>
+      <div class="families">
+        <span class="fam gold-text reveal" style="--d:.2s">عائلة شلبي</span>
+        <span class="and reveal" style="--d:.3s">و</span>
+        <span class="fam gold-text reveal" style="--d:.4s">عائلة هاني</span>
+      </div>
+      <p class="poem reveal" style="--d:.5s" >يتشرفون بدعوتكم لحضور حفل زفاف أبنائهم، وجمع الله بينهما في خير.</p>
+    </div>
+  </section>
+
+  <svg class="divider reveal" aria-hidden="true"><use href="#ornament" width="100%" height="100%"/></svg>
+
+  <!-- ================= VENUE ================= -->
+  <section id="venue">
+    <div class="wrap">
+      <svg class="venue-icon reveal" viewBox="0 0 120 110" fill="none" stroke="url(#gGoldSolid)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M60 6 v6"/>
+        <circle cx="60" cy="4" r="2" fill="#f3e1a9" stroke="none"/>
+        <path d="M38 40 Q38 16 60 12 Q82 16 82 40 Z"/>
+        <path d="M30 40 h60"/>
+        <path d="M34 40 v62 M86 40 v62"/>
+        <path d="M48 102 V70 Q48 56 60 54 Q72 56 72 70 V102"/>
+        <path d="M14 102 V58 Q14 48 22 46 Q30 48 30 58 V102"/>
+        <path d="M90 102 V58 Q90 48 98 46 Q106 48 106 58 V102"/>
+        <path d="M8 104 h104"/>
+        <path d="M22 40 v-6 M98 40 v-6"/>
+        <circle cx="22" cy="31" r="2.2"/><circle cx="98" cy="31" r="2.2"/>
+      </svg>
+      <div class="eyebrow reveal" style="--d:.1s">مكان الحفل</div>
+      <h2 class="venue-name gold-text reveal" style="--d:.2s">قاعة شهرزاد</h2>
+      <p class="venue-meta reveal" style="--d:.3s">الثلاثاء ١٥ ديسمبر ٢٠٢٦ • الساعة الثامنة مساءً</p>
+      <div class="btn-row reveal" style="--d:.4s">
+        <a class="btn" href="https://share.google/fbOxgzhdiZiZ1oiXK" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>
+          افتح الموقع على الخريطة
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <svg class="divider reveal" aria-hidden="true"><use href="#ornament" width="100%" height="100%"/></svg>
+
+  <!-- ================= RSVP ================= -->
+  <section id="rsvp">
+    <div class="wrap">
+      <div class="eyebrow reveal">تأكيد الحضور</div>
+      <h2 class="h-title gold-text reveal" style="--d:.1s">شاركونا الفرحة</h2>
+      <p class="poem reveal" style="--d:.2s">يسعدنا تأكيد حضوركم، وتركُ كلمة أو تهنئة بصوتكم تبقى ذكرى جميلة لنا.</p>
+
+      <form class="rsvp-form reveal" id="rsvpForm" style="--d:.3s" novalidate>
+        <div class="field" id="fName">
+          <label for="gName">الاسم الكريم</label>
+          <input class="input" id="gName" name="name" type="text" autocomplete="name" placeholder="اكتب اسمك هنا" maxlength="60">
+          <div class="err">من فضلك اكتب اسمك</div>
+        </div>
+
+        <div class="field" id="fAttend">
+          <span class="flabel">هل ستشاركنا الفرحة؟</span>
+          <div class="choice" role="radiogroup">
+            <input type="radio" name="attend" id="aYes" value="yes">
+            <label for="aYes"><span class="dot"></span>سأحضر بإذن الله</label>
+            <input type="radio" name="attend" id="aNo" value="no">
+            <label for="aNo"><span class="dot"></span>أعتذر عن الحضور</label>
+          </div>
+          <div class="err">من فضلك اختر ردّك</div>
+        </div>
+
+        <div class="field">
+          <label for="gWish">كلمة للعروسين <span style="opacity:.6">(اختياري)</span></label>
+          <textarea class="textarea" id="gWish" name="wish" maxlength="400" placeholder="ألف مبروك، بارك الله لكما وجمع بينكما في خير..."></textarea>
+        </div>
+
+        <!-- Voice greeting -->
+        <div class="voice" id="voice">
+          <div class="voice-title gold-text">سجّل فويس للتهنئة</div>
+          <p class="voice-sub">اترك تهنئة بصوتك تصل إلى العروسين (حتى ٦٠ ثانية)</p>
+
+          <div class="mic-wrap">
+            <button type="button" class="mic-btn" id="micBtn" aria-label="ابدأ التسجيل">
+              <svg class="ic-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+              <svg class="ic-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+            </button>
+            <div class="rec-meta">
+              <span class="rec-dot"></span>
+              <span id="recLabel">اضغط على الميكروفون لبدء التسجيل</span>
+              <span class="rec-time" id="recTime" hidden>٠٠:٠٠</span>
+            </div>
+            <div class="levels" id="levels" aria-hidden="true"></div>
+          </div>
+
+          <div class="player" id="player">
+            <button type="button" class="play-btn" id="playBtn" aria-label="تشغيل التسجيل">
+              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12 8 6.5v11z" fill="currentColor" transform="scale(-1 1) translate(-24 0)"/></svg>
+              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="13.5" y="6" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+            </button>
+            <div class="track" id="track"><i id="trackFill"></i></div>
+            <span class="p-time" id="pTime">٠٠:٠٠</span>
+          </div>
+          <div class="voice-ok">تم حفظ تسجيلك، يمكنك الاستماع إليه قبل الإرسال</div>
+          <div class="rec-actions">
+            <button type="button" class="chip" id="reRecBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>
+              إعادة التسجيل
+            </button>
+            <button type="button" class="chip" id="delRecBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>
+              حذف
+            </button>
+          </div>
+          <p class="voice-msg" id="voiceMsg"></p>
+          <audio id="recAudio" preload="metadata" hidden></audio>
+        </div>
+
+        <div class="submit-wrap">
+          <button class="btn" type="submit" id="submitBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 3 11l7 2.5L12.5 21 20 4z" transform="scale(-1 1) translate(-24 0)"/></svg>
+            إرسال الرد
+          </button>
+        </div>
+      </form>
+
+      <div class="confirm" id="confirm" aria-live="polite">
+        <svg class="check" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <circle cx="40" cy="40" r="36" stroke="url(#gGoldSolid)" stroke-width="2"/>
+          <path d="M25 41 l10 10 l20 -22" stroke="#f3e1a9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 class="gold-text" id="cTitle">وصلنا ردّك</h3>
+        <p id="cText"></p>
+        <div class="btn-row">
+          <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.7 2.6 4.1 3.6 1.5.7 2.1.7 2.9.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.4z"/></svg>
+            أرسل ردّك عبر واتساب
+          </a>
+          <button class="btn btn-ghost" id="shareVoiceBtn" type="button" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+            <span id="shareVoiceLbl">شارك التهنئة الصوتية</span>
+          </button>
+          <button class="btn btn-ghost" id="editBtn" type="button">تعديل الرد</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <svg class="mono reveal" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="url(#gGoldSolid)" stroke-width="1"/>
+    <circle cx="50" cy="50" r="41" fill="none" stroke="#d6b254" stroke-opacity=".4" stroke-width=".6" stroke-dasharray="1 3"/>
+    <text x="50" y="60" text-anchor="middle" direction="rtl" font-family="'Aref Ruqaa',serif" font-size="26" font-weight="700" fill="url(#gGoldSolid)">خ & س</text>
+  </svg>
+  <p class="footer-line gold-text reveal" style="--d:.1s">بانتظاركم لتكتمل فرحتنا</p>
+  <svg class="divider sm reveal" style="--d:.2s;margin-top:.8rem" aria-hidden="true"><use href="#ornament" width="100%" height="100%"/></svg>
+  <p class="footer-sub reveal" style="--d:.3s">خالد & سندس • ١٥ . ١٢ . ٢٠٢٦</p>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ========= CONFIG ========= */
+  var CONFIG = {
+    // Optional: couple's WhatsApp number in international format, digits only (e.g. 201001234567).
+    // Left empty, WhatsApp opens and lets the guest choose who to send to.
+    whatsappNumber: '',
+    eventStart: new Date('2026-12-15T20:00:00+02:00'),   // Cairo time
+    eventEnd:   new Date('2026-12-16T01:00:00+02:00'),
+    title: 'حفل زفاف خالد شلبي و سندس هاني',
+    venue: 'قاعة شهرزاد',
+    mapUrl: 'https://share.google/fbOxgzhdiZiZ1oiXK',
+    maxRecordSeconds: 60
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n){ return String(n).replace(/\d/g, function(d){ return AR_DIGITS[d]; }); }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function fmtTime(sec){ sec = Math.max(0, Math.floor(sec || 0)); return ar(pad(Math.floor(sec/60)) + ':' + pad(sec%60)); }
+
+  var toastTimer;
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  /* ========= WAX SEAL SHAPE (organic, smooth blob) ========= */
+  (function buildSeal(){
+    var cx = 100, cy = 100, r = 88, n = 22, pts = [];
+    for (var i = 0; i < n; i++){
+      var a = i / n * Math.PI * 2;
+      var rr = r + Math.sin(i * 2.3) * 4.2 + Math.cos(i * 1.31) * 3.1 + (i % 3 === 0 ? 3.4 : 0);
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
     }
-
-    function toggleMusic() {
-      if (song.paused) {
-        song.play();
-        musicBtn.classList.remove('paused');
-      } else {
-        song.pause();
-        musicBtn.classList.add('paused');
-      }
+    var d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+    for (var j = 0; j < n; j++){
+      var p0 = pts[(j - 1 + n) % n], p1 = pts[j], p2 = pts[(j + 1) % n], p3 = pts[(j + 2) % n];
+      var c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      var c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ' ' + c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ' ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2);
     }
+    d += 'Z';
+    $('sealBlob').setAttribute('d', d);
+    $('sealBlobRim').setAttribute('d', d);
+    $('sealBlobRim').setAttribute('transform', 'translate(100 100) scale(.94) translate(-100 -100)');
+  })();
 
-    // العداد التنازلي
-    const targetDate = new Date("2026-12-15T20:00:00").getTime();
-    setInterval(() => {
-      const diff = targetDate - Date.now();
-      if (diff <= 0) return;
-      document.getElementById('d').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-      document.getElementById('h').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-      document.getElementById('m').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      document.getElementById('s').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-    }, 1000);
+  /* ========= BACKGROUND MUSIC ========= */
+  var bgm = $('bgm'), audioBtn = $('audioBtn');
+  var musicWanted = false;
+  bgm.volume = 0.85;
+  function setPlayingUI(on){
+    audioBtn.classList.toggle('playing', on);
+    audioBtn.setAttribute('aria-label', on ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى');
+  }
+  function playMusic(){
+    musicWanted = true;
+    var p = bgm.play();
+    if (p && p.then){
+      p.then(function(){ setPlayingUI(true); audioBtn.classList.remove('unavailable'); })
+       .catch(function(){ setPlayingUI(false); });
+    } else { setPlayingUI(true); }
+  }
+  function pauseMusic(){ musicWanted = false; bgm.pause(); setPlayingUI(false); }
+  audioBtn.addEventListener('click', function(){ if (bgm.paused) playMusic(); else pauseMusic(); });
+  bgm.addEventListener('pause', function(){ setPlayingUI(false); });
+  bgm.addEventListener('play', function(){ setPlayingUI(true); });
+  bgm.addEventListener('error', function(){
+    setPlayingUI(false); audioBtn.classList.add('unavailable');
+    audioBtn.setAttribute('aria-label', 'الموسيقى غير متاحة');
+  });
 
-    // حفظ في التقويم
-    function saveToCalendar() {
-      const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "BEGIN:VEVENT",
-        "DTSTART:20261215T180000Z",
-        "DTEND:20261215T220000Z",
-        "SUMMARY:حفل زفاف خالد شلبي وسندس هاني",
-        "LOCATION:قاعة شهرزاد - https://share.google/fbOxgzhdiZiZ1oiXK",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-      a.download = "wedding-khaled-sondos.ics";
-      a.click();
+  /* ========= ENVELOPE ========= */
+  var envelope = $('envelope'), seal = $('seal'), opened = false;
+  function openInvite(){
+    if (opened) return; opened = true;
+    playMusic();                      // inside the tap gesture, so mobile browsers allow it
+    if (navigator.vibrate) { try { navigator.vibrate(18); } catch(e){} }
+    window.scrollTo(0, 0);
+    envelope.classList.add('opening');
+    setTimeout(function(){
+      document.body.classList.remove('locked');
+      audioBtn.classList.add('show');
+      revealVisible();
+    }, 1500);
+    setTimeout(function(){ envelope.classList.add('gone'); }, 2600);
+  }
+  seal.addEventListener('click', openInvite);
+  envelope.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInvite(); } });
+
+  /* ========= SCROLL REVEAL ========= */
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var io = null;
+  function revealVisible(){
+    if (!('IntersectionObserver' in window)) { revealEls.forEach(function(el){ el.classList.add('in'); }); return; }
+    if (io) return;
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ========= COUNTDOWN ========= */
+  var cd = $('cd'), cdD = $('cdD'), cdH = $('cdH'), cdM = $('cdM'), cdS = $('cdS');
+  function tick(){
+    var diff = CONFIG.eventStart.getTime() - Date.now();
+    if (diff <= 0){ cd.classList.add('finished'); return false; }
+    var s = Math.floor(diff / 1000);
+    cdD.textContent = ar(Math.floor(s / 86400));
+    cdH.textContent = ar(pad(Math.floor(s % 86400 / 3600)));
+    cdM.textContent = ar(pad(Math.floor(s % 3600 / 60)));
+    cdS.textContent = ar(pad(s % 60));
+    return true;
+  }
+  if (tick()){ var cdTimer = setInterval(function(){ if (!tick()) clearInterval(cdTimer); }, 1000); }
+
+  /* ========= CALENDAR (.ics) ========= */
+  function icsDate(d){ return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+  function icsEscape(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function foldLine(line){
+    // RFC 5545: fold lines longer than 75 octets without splitting UTF-8 characters
+    var enc = new TextEncoder(), out = [], cur = '', curBytes = 0, limit = 75;
+    Array.from(line).forEach(function(ch){
+      var b = enc.encode(ch).length;
+      if (curBytes + b > limit){ out.push(cur); cur = ' ' + ch; curBytes = 1 + b; limit = 75; }
+      else { cur += ch; curBytes += b; }
+    });
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function buildICS(){
+    var desc = 'بكل الحب ندعوكم لمشاركتنا فرحة زفاف خالد شلبي و سندس هاني.\nبمباركة أهلهم الكرام: عائلة شلبي و عائلة هاني.\nالموقع: ' + CONFIG.mapUrl;
+    var lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Khaled and Sondos//Wedding Invitation//AR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:khaled-sondos-wedding-20261215@invitation',
+      'DTSTAMP:' + icsDate(new Date()),
+      'DTSTART:' + icsDate(CONFIG.eventStart),
+      'DTEND:' + icsDate(CONFIG.eventEnd),
+      'SUMMARY:' + icsEscape(CONFIG.title),
+      'LOCATION:' + icsEscape(CONFIG.venue),
+      'DESCRIPTION:' + icsEscape(desc),
+      'URL:' + CONFIG.mapUrl,
+      'STATUS:CONFIRMED',
+      'TRANSP:OPAQUE',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape('غداً حفل زفاف خالد و سندس'),
+      'TRIGGER:-P1D',
+      'END:VALARM',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape('بعد ساعتين حفل زفاف خالد و سندس'),
+      'TRIGGER:-PT2H',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    return lines.map(foldLine).join('\r\n') + '\r\n';
+  }
+  $('icsBtn').addEventListener('click', function(){
+    var blob = new Blob([buildICS()], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'khaled-sondos-wedding.ics'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    toast('تم تجهيز الموعد، افتح الملف لإضافته إلى تقويمك');
+  });
+  $('gcalLink').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(CONFIG.title)
+    + '&dates=' + icsDate(CONFIG.eventStart) + '/' + icsDate(CONFIG.eventEnd)
+    + '&details=' + encodeURIComponent('بمباركة أهلهم الكرام: عائلة شلبي و عائلة هاني\nالموقع: ' + CONFIG.mapUrl)
+    + '&location=' + encodeURIComponent(CONFIG.venue)
+    + '&ctz=Africa/Cairo';
+
+  /* ========= VOICE RECORDER ========= */
+  var voice = $('voice'), micBtn = $('micBtn'), recLabel = $('recLabel'), recTime = $('recTime');
+  var levels = $('levels'), voiceMsg = $('voiceMsg'), recAudio = $('recAudio');
+  var player = $('player'), playBtn = $('playBtn'), trackFill = $('trackFill'), pTime = $('pTime'), track = $('track');
+  var BAR_COUNT = 28;
+  for (var b = 0; b < BAR_COUNT; b++) levels.appendChild(document.createElement('span'));
+  var bars = levels.children;
+
+  var mediaRecorder = null, stream = null, chunks = [], recStart = 0, recTimer = null;
+  var audioCtx = null, analyser = null, rafId = null;
+  var recBlob = null, recUrl = null, recDuration = 0, recMime = '';
+  var musicWasPlaying = false;
+
+  function pickMime(){
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus'];
+    for (var i = 0; i < list.length; i++){ if (MediaRecorder.isTypeSupported(list[i])) return list[i]; }
+    return '';
+  }
+  function extFor(mime){
+    if (/mp4|aac|m4a/.test(mime)) return 'm4a';
+    if (/ogg/.test(mime)) return 'ogg';
+    return 'webm';
+  }
+  function showVoiceMsg(t){ voiceMsg.textContent = t; voiceMsg.classList.toggle('show', !!t); }
+
+  function resetBars(){ for (var i = 0; i < bars.length; i++) bars[i].style.height = '4px'; }
+  function drawLevels(){
+    if (!analyser) return;
+    var data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    var step = Math.floor(data.length / BAR_COUNT) || 1;
+    for (var i = 0; i < BAR_COUNT; i++){
+      var v = data[i * step] / 255;
+      bars[i].style.height = Math.max(4, Math.min(38, v * 46)) + 'px';
     }
+    rafId = requestAnimationFrame(drawLevels);
+  }
 
-    // تسجيل الفويس
-    let recorder, chunks = [], recording = false, timer, sec = 0;
-    async function toggleMic() {
-      const btn = document.getElementById('micBtn');
-      const timeEl = document.getElementById('recTime');
-      if (!recording) {
+  function startRecording(){
+    showVoiceMsg('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      showVoiceMsg('متصفحك لا يدعم التسجيل الصوتي، جرّب فتح الدعوة من متصفح Chrome أو Safari الحديث.');
+      return;
+    }
+    if (!window.isSecureContext){
+      showVoiceMsg('التسجيل يحتاج إلى فتح الدعوة عبر رابط آمن (https).');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      .then(function(s){
+        stream = s; chunks = [];
+        recMime = pickMime();
+        try { mediaRecorder = recMime ? new MediaRecorder(stream, { mimeType: recMime }) : new MediaRecorder(stream); }
+        catch(e){ mediaRecorder = new MediaRecorder(stream); }
+        recMime = mediaRecorder.mimeType || recMime || 'audio/webm';
+
+        mediaRecorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+        mediaRecorder.onstop = onRecordingStopped;
+
+        musicWasPlaying = !bgm.paused;
+        if (musicWasPlaying) bgm.pause();
+
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          recorder = new MediaRecorder(stream);
-          chunks = [];
-          recorder.ondataavailable = e => chunks.push(e.data);
-          recorder.onstop = () => {
-            const url = URL.createObjectURL(new Blob(chunks, { type: 'audio/webm' }));
-            document.getElementById('player').src = url;
-            document.getElementById('audioResult').style.display = 'block';
-            stream.getTracks().forEach(t => t.stop());
-          };
-          recorder.start();
-          recording = true;
-          btn.classList.add('active');
-          sec = 0;
-          timer = setInterval(() => {
-            sec++;
-            timeEl.textContent = `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-          }, 1000);
-        } catch {
-          alert("يرجى السماح باستخدام الميكروفون");
-        }
-      } else {
-        recorder.stop();
-        recording = false;
-        btn.classList.remove('active');
-        clearInterval(timer);
-      }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC){
+            audioCtx = new AC();
+            var src = audioCtx.createMediaStreamSource(stream);
+            analyser = audioCtx.createAnalyser(); analyser.fftSize = 128; analyser.smoothingTimeConstant = .7;
+            src.connect(analyser);
+            drawLevels();
+          }
+        } catch(e){ analyser = null; }
+
+        mediaRecorder.start(250);
+        recStart = Date.now();
+        voice.classList.add('recording');
+        micBtn.setAttribute('aria-label', 'إيقاف التسجيل');
+        recLabel.textContent = 'جارٍ التسجيل';
+        recTime.hidden = false; recTime.textContent = fmtTime(0);
+        recTimer = setInterval(function(){
+          var el = (Date.now() - recStart) / 1000;
+          recTime.textContent = fmtTime(el);
+          if (el >= CONFIG.maxRecordSeconds) stopRecording();
+        }, 200);
+      })
+      .catch(function(err){
+        var name = err && err.name;
+        if (name === 'NotAllowedError' || name === 'SecurityError') showVoiceMsg('لم يتم السماح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح ثم حاول مرة أخرى.');
+        else if (name === 'NotFoundError') showVoiceMsg('لم يتم العثور على ميكروفون في جهازك.');
+        else showVoiceMsg('تعذّر بدء التسجيل، حاول مرة أخرى.');
+      });
+  }
+
+  function stopRecording(){
+    if (!mediaRecorder || mediaRecorder.state === 'inactive') return;
+    recDuration = (Date.now() - recStart) / 1000;
+    clearInterval(recTimer); recTimer = null;
+    try { mediaRecorder.stop(); } catch(e){}
+  }
+
+  function cleanupStream(){
+    if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    if (rafId) cancelAnimationFrame(rafId); rafId = null;
+    if (audioCtx){ try { audioCtx.close(); } catch(e){} audioCtx = null; }
+    analyser = null; resetBars();
+  }
+
+  function onRecordingStopped(){
+    cleanupStream();
+    voice.classList.remove('recording');
+    micBtn.setAttribute('aria-label', 'ابدأ التسجيل');
+    recTime.hidden = true;
+    recLabel.textContent = 'اضغط على الميكروفون لبدء التسجيل';
+    if (musicWasPlaying && musicWanted) bgm.play().catch(function(){});
+    if (!chunks.length || recDuration < 0.8){
+      showVoiceMsg('التسجيل قصير جداً، حاول مرة أخرى.');
+      return;
+    }
+    recBlob = new Blob(chunks, { type: recMime });
+    if (recUrl) URL.revokeObjectURL(recUrl);
+    recUrl = URL.createObjectURL(recBlob);
+    recAudio.src = recUrl;
+    recAudio.load();
+    voice.classList.add('has-rec');
+    pTime.textContent = fmtTime(recDuration);
+    trackFill.style.width = '0%';
+  }
+
+  function discardRecording(){
+    recAudio.pause();
+    if (recUrl) URL.revokeObjectURL(recUrl);
+    recUrl = null; recBlob = null; recDuration = 0;
+    recAudio.removeAttribute('src');
+    voice.classList.remove('has-rec');
+    player.classList.remove('playing');
+    showVoiceMsg('');
+  }
+
+  micBtn.addEventListener('click', function(){
+    if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+    else startRecording();
+  });
+  $('reRecBtn').addEventListener('click', function(){ discardRecording(); startRecording(); });
+  $('delRecBtn').addEventListener('click', discardRecording);
+
+  // preview player
+  var musicPausedForPreview = false;
+  playBtn.addEventListener('click', function(){
+    if (recAudio.paused){
+      if (!bgm.paused){ bgm.pause(); musicPausedForPreview = true; }
+      recAudio.play().catch(function(){ showVoiceMsg('تعذّر تشغيل التسجيل.'); });
+    } else {
+      recAudio.pause();
+    }
+  });
+  recAudio.addEventListener('play', function(){ player.classList.add('playing'); playBtn.setAttribute('aria-label', 'إيقاف مؤقت'); });
+  recAudio.addEventListener('pause', function(){
+    player.classList.remove('playing'); playBtn.setAttribute('aria-label', 'تشغيل التسجيل');
+    if (musicPausedForPreview && musicWanted){ bgm.play().catch(function(){}); }
+    musicPausedForPreview = false;
+  });
+  recAudio.addEventListener('ended', function(){ trackFill.style.width = '0%'; pTime.textContent = fmtTime(recDuration); });
+  recAudio.addEventListener('timeupdate', function(){
+    var dur = isFinite(recAudio.duration) && recAudio.duration > 0 ? recAudio.duration : recDuration;
+    var pct = Math.min(100, recAudio.currentTime / dur * 100);
+    trackFill.style.width = pct + '%';
+    pTime.textContent = fmtTime(recAudio.currentTime);
+  });
+  track.addEventListener('click', function(e){
+    var rect = track.getBoundingClientRect();
+    var ratio = (rect.right - e.clientX) / rect.width;  // RTL: progress grows from the right
+    var dur = isFinite(recAudio.duration) && recAudio.duration > 0 ? recAudio.duration : recDuration;
+    try { recAudio.currentTime = Math.max(0, Math.min(dur, ratio * dur)); } catch(err){}
+  });
+
+  /* ========= RSVP ========= */
+  var form = $('rsvpForm'), confirmBox = $('confirm');
+  var STORE_KEY = 'ks-wedding-rsvp';
+  var lastSubmission = null;
+
+  function getAttend(){ var c = form.querySelector('input[name="attend"]:checked'); return c ? c.value : ''; }
+
+  function waMessage(d){
+    var lines = [
+      'تأكيد دعوة زفاف خالد و سندس 💍',
+      'الاسم: ' + d.name,
+      'الرد: ' + (d.attend === 'yes' ? 'سأحضر بإذن الله' : 'أعتذر عن الحضور')
+    ];
+    if (d.wish) lines.push('التهنئة: ' + d.wish);
+    if (d.hasVoice) lines.push('🎙️ سأرسل لكم تهنئة صوتية أيضاً');
+    return lines.join('\n');
+  }
+
+  function showConfirmation(d){
+    var first = d.name.split(/\s+/)[0];
+    if (d.attend === 'yes'){
+      $('cTitle').textContent = 'يسعدنا حضورك';
+      $('cText').textContent = 'شكراً لك يا ' + first + '، نراك على خير بإذن الله ليلة الثلاثاء ١٥ ديسمبر في قاعة شهرزاد.';
+    } else {
+      $('cTitle').textContent = 'وصلتنا محبتك';
+      $('cText').textContent = 'شكراً لك يا ' + first + '، سنفتقد وجودك، ودعواتك تصلنا وتسعدنا.';
+    }
+    var num = (CONFIG.whatsappNumber || '').replace(/\D/g, '');
+    $('waBtn').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(waMessage(d));
+
+    var shareBtn = $('shareVoiceBtn');
+    if (recBlob){
+      shareBtn.hidden = false;
+      var canShareFile = false;
+      try {
+        var testFile = new File([recBlob], 'tahniah.' + extFor(recMime), { type: recBlob.type });
+        canShareFile = !!(navigator.canShare && navigator.canShare({ files: [testFile] }));
+      } catch(e){}
+      $('shareVoiceLbl').textContent = canShareFile ? 'شارك التهنئة الصوتية' : 'حمّل التهنئة الصوتية';
+    } else {
+      shareBtn.hidden = true;
     }
 
-    // إرسال الرد
-    function handleRSVP(e) {
-      e.preventDefault();
-      const name = document.getElementById('guestName').value;
-      const att = document.querySelector('input[name="att"]:checked').value;
-      const fb = document.getElementById('rsvp-feedback');
-      fb.style.display = 'block';
-      fb.innerHTML = `شكراً يا <strong>${name}</strong>، تم تسجيل ردك (<strong>${att}</strong>) بنجاح ✨`;
+    form.style.display = 'none';
+    confirmBox.classList.add('show');
+    setTimeout(function(){ confirmBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+    var name = $('gName').value.trim().replace(/\s+/g, ' ');
+    var attend = getAttend();
+    var wish = $('gWish').value.trim();
+    var ok = true;
+    $('fName').classList.toggle('invalid', !name); if (!name) ok = false;
+    $('fAttend').classList.toggle('invalid', !attend); if (!attend) ok = false;
+    if (!ok){
+      var firstBad = form.querySelector('.field.invalid');
+      if (firstBad) firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
     }
-  </script>
+    lastSubmission = { name: name, attend: attend, wish: wish, hasVoice: !!recBlob, at: new Date().toISOString() };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(lastSubmission)); } catch(err){}
+    showConfirmation(lastSubmission);
+  });
+
+  $('gName').addEventListener('input', function(){ if (this.value.trim()) $('fName').classList.remove('invalid'); });
+  Array.prototype.forEach.call(form.querySelectorAll('input[name="attend"]'), function(r){
+    r.addEventListener('change', function(){ $('fAttend').classList.remove('invalid'); });
+  });
+
+  $('editBtn').addEventListener('click', function(){
+    confirmBox.classList.remove('show');
+    form.style.display = '';
+    form.classList.add('in');
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('shareVoiceBtn').addEventListener('click', function(){
+    if (!recBlob) return;
+    var nm = (lastSubmission && lastSubmission.name ? lastSubmission.name : 'ضيف').replace(/[\\/:*?"<>|]/g, '');
+    var file = new File([recBlob], 'تهنئة ' + nm + '.' + extFor(recMime), { type: recBlob.type });
+    var text = 'تهنئة صوتية من ' + nm + ' لزفاف خالد و سندس 💍';
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: 'تهنئة زفاف خالد و سندس', text: text })
+        .catch(function(err){ if (err && err.name !== 'AbortError') toast('تعذّرت المشاركة، جرّب التحميل'); });
+    } else {
+      var a = document.createElement('a');
+      a.href = recUrl; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('تم تحميل التهنئة، يمكنك إرسالها عبر واتساب');
+    }
+  });
+
+  // restore previous RSVP (text only) so returning guests see their answer
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && saved.name){
+      $('gName').value = saved.name;
+      $('gWish').value = saved.wish || '';
+      var r = form.querySelector('input[name="attend"][value="' + (saved.attend === 'no' ? 'no' : 'yes') + '"]');
+      if (r) r.checked = true;
+    }
+  } catch(e){}
+
+  /* ========= GOLD DUST ========= */
+  (function dust(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var c = $('dust'); if (reduce || !c.getContext) return;
+    var ctx = c.getContext('2d'), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), parts = [];
+    function size(){ W = window.innerWidth; H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); window.addEventListener('resize', size);
+    var count = W < 600 ? 26 : 44;
+    for (var i = 0; i < count; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .4, vy: -(Math.random() * .25 + .06), vx: (Math.random() - .5) * .12, a: Math.random() * .5 + .15, t: Math.random() * 6.28 });
+    function frame(){
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < parts.length; i++){
+        var p = parts[i]; p.t += .02; p.y += p.vy; p.x += p.vx + Math.sin(p.t) * .08;
+        if (p.y < -6){ p.y = H + 6; p.x = Math.random() * W; }
+        var alpha = p.a * (.6 + Math.sin(p.t * 1.3) * .4);
+        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+        g.addColorStop(0, 'rgba(243,225,169,' + alpha + ')');
+        g.addColorStop(1, 'rgba(214,178,84,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
+})();
+</script>
 </body>
 </html>
